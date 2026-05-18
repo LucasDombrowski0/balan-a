@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}OS Balanças{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --pink-primary: #FF85D7;
+      --pink-dark:    #7A295F;
+      --pink-light:   #FFC9EE;
+      --pink-soft:    #fff0fa;
+    }
+    body { background: #fdf6fc; font-family: 'Segoe UI', sans-serif; }
+    .navbar { background: var(--pink-dark) !important; }
+    .navbar-brand, .navbar-brand span, .nav-link, .navbar-text { color: #fff !important; }
+    .nav-link:hover { color: var(--pink-light) !important; }
+    .navbar-brand strong { color: var(--pink-primary) !important; }
+    .sidebar {
+      background: #fff;
+      border-right: 3px solid var(--pink-light);
+      min-height: calc(100vh - 56px);
+      padding-top: 1.5rem;
+    }
+    .sidebar .nav-link {
+      color: var(--pink-dark) !important;
+      border-radius: 8px;
+      margin: 2px 8px;
+      padding: 10px 14px;
+      font-weight: 500;
+      transition: all .2s;
+    }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active {
+      background: var(--pink-light);
+      color: var(--pink-dark) !important;
+    }
+    .sidebar .nav-link i { margin-right: 8px; }
+    .card { border: none; border-radius: 14px; box-shadow: 0 2px 12px rgba(122,41,95,.10); }
+    .card-header {
+      background: linear-gradient(135deg, var(--pink-dark), #a03578);
+      color: #fff; border-radius: 14px 14px 0 0 !important;
+      font-weight: 600;
+    }
+    .badge-aberta  { background: var(--pink-primary); color: #7A295F; }
+    .badge-fechada { background: #d4edda; color: #155724; }
+    .btn-pink {
+      background: var(--pink-primary); color: var(--pink-dark);
+      border: none; font-weight: 600;
+    }
+    .btn-pink:hover { background: #f060c0; color: #fff; }
+    .btn-darkpink {
+      background: var(--pink-dark); color: #fff;
+      border: none; font-weight: 600;
+    }
+    .btn-darkpink:hover { background: #5a1d46; color: #fff; }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--pink-primary);
+      box-shadow: 0 0 0 .2rem rgba(255,133,215,.25);
+    }
+    .section-title {
+      color: var(--pink-dark);
+      font-weight: 700;
+      border-left: 4px solid var(--pink-primary);
+      padding-left: 10px;
+      margin: 1.5rem 0 1rem;
+    }
+    .stat-card { border-radius: 14px; padding: 1.2rem 1.5rem; color: #fff; }
+    .stat-aberta  { background: linear-gradient(135deg, #FF85D7, #f060c0); }
+    .stat-fechada { background: linear-gradient(135deg, #7A295F, #a03578); }
+    .stat-card h2 { font-size: 2.5rem; font-weight: 800; margin: 0; }
+    .stat-card p  { margin: 0; opacity: .85; }
+    #signature-pad { border: 2px dashed var(--pink-primary); border-radius: 10px; cursor: crosshair; background: #fff; touch-action: none; }
+    .photo-preview { max-height: 180px; border-radius: 10px; border: 2px solid var(--pink-light); margin-top: 8px; }
+    .table th { background: var(--pink-soft); color: var(--pink-dark); }
+    .table-hover tbody tr:hover { background: var(--pink-soft); }
+    @media (max-width: 768px) {
+      .sidebar { min-height: auto; border-right: none; border-bottom: 2px solid var(--pink-light); }
+      .stat-card h2 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+  {% if session.user_id %}
+  <nav class="navbar navbar-expand-lg px-3">
+    <a class="navbar-brand" href="/dashboard">
+      <i class="bi bi-speedometer2"></i> <strong>BalançaOS</strong>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item">
+          <span class="navbar-text me-3">
+            <i class="bi bi-person-circle"></i>
+            {{ session.full_name }}
+            <span class="badge ms-1" style="background:var(--pink-primary);color:#7A295F">
+              {{ 'Admin' if session.role == 'admin' else 'Técnico' }}
+            </span>
+          </span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right"></i> Sair</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-2 sidebar d-none d-md-block">
+        <nav class="nav flex-column">
+          <a class="nav-link {% if request.path == '/dashboard' %}active{% endif %}" href="/dashboard">
+            <i class="bi bi-house"></i> Dashboard
+          </a>
+          {% if session.role in ['worker','admin'] %}
+          <a class="nav-link {% if '/os/nova' in request.path %}active{% endif %}" href="/os/nova">
+            <i class="bi bi-plus-circle"></i> Nova OS
+          </a>
+          <a class="nav-link {% if request.path == '/clientes' %}active{% endif %}" href="/clientes">
+            <i class="bi bi-people"></i> Clientes
+          </a>
+          {% endif %}
+          {% if session.role == 'admin' %}
+          <a class="nav-link {% if request.path == '/usuarios' %}active{% endif %}" href="/usuarios">
+            <i class="bi bi-person-gear"></i> Usuários
+          </a>
+          {% endif %}
+        </nav>
+      </div>
+      <div class="col-md-10 col-12 py-4 px-3 px-md-4">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div>
+    {% block content_anon %}{% endblock %}
+  </div>
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

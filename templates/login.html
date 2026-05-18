@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Login — BalançaOS{% endblock %}
+{% block content_anon %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background:linear-gradient(135deg,#FFC9EE,#FF85D7,#7A295F);">
+  <div class="card p-4" style="width:100%;max-width:400px;">
+    <div class="text-center mb-4">
+      <div style="font-size:3rem;color:#7A295F"><i class="bi bi-speedometer2"></i></div>
+      <h3 style="color:#7A295F;font-weight:800">BalançaOS</h3>
+      <p class="text-muted small">Sistema de Ordens de Serviço</p>
+    </div>
+    {% if error %}
+    <div class="alert alert-danger py-2 small">{{ error }}</div>
+    {% endif %}
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label fw-semibold" style="color:#7A295F">Usuário</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background:#FFC9EE;border-color:#FF85D7">
+            <i class="bi bi-person" style="color:#7A295F"></i>
+          </span>
+          <input type="text" name="username" class="form-control" placeholder="Digite seu usuário" required autofocus>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold" style="color:#7A295F">Senha</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background:#FFC9EE;border-color:#FF85D7">
+            <i class="bi bi-lock" style="color:#7A295F"></i>
+          </span>
+          <input type="password" name="password" class="form-control" placeholder="Digite sua senha" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-darkpink w-100 py-2">
+        <i class="bi bi-box-arrow-in-right"></i> Entrar
+      </button>
+    </form>
+    <p class="text-center text-muted small mt-3">
+      Admin: <code>admin / admin123</code> &nbsp;|&nbsp; Técnico: <code>tecnico1 / worker123</code>
+    </p>
+  </div>
+</div>
+{% endblock %}

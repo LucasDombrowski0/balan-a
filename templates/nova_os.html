@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block title %}Nova OS — BalançaOS{% endblock %}
+{% block content %}
+<h4 class="mb-4" style="color:#7A295F;font-weight:700">
+  <i class="bi bi-plus-circle"></i> Nova Ordem de Serviço
+</h4>
+
+<form method="POST" enctype="multipart/form-data">
+  <!-- DADOS DO CLIENTE -->
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-building"></i> Dados do Cliente</div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label fw-semibold" style="color:#7A295F">Selecionar cliente cadastrado</label>
+        <select name="client_id" id="client_select" class="form-select">
+          <option value="">— Novo cliente —</option>
+          {% for c in clients %}
+          <option value="{{ c.id }}">{{ c.razao_social }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div id="client_fields">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Razão Social *</label>
+            <input type="text" name="razao_social" id="f_razao" class="form-control" placeholder="Nome da empresa">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">CNPJ</label>
+            <input type="text" name="cnpj" id="f_cnpj" class="form-control" placeholder="00.000.000/0000-00">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Inscrição Estadual</label>
+            <input type="text" name="inscricao_estadual" id="f_ie" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Endereço</label>
+            <input type="text" name="endereco" id="f_end" class="form-control" placeholder="Rua, número, cidade">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">E-mail</label>
+            <input type="email" name="email_cliente" id="f_email" class="form-control">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Telefone</label>
+            <input type="text" name="telefone" id="f_tel" class="form-control" placeholder="(00) 00000-0000">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Nome do Responsável</label>
+            <input type="text" name="nome_contato" id="f_nome" class="form-control">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DADOS DA BALANÇA -->
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-speedometer"></i> Dados da Balança</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Equipamento *</label>
+          <input type="text" name="equipamento" class="form-control" placeholder="Ex: Balança Rodoviária" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Modelo</label>
+          <input type="text" name="modelo" class="form-control">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Número de Série</label>
+          <input type="text" name="numero_serie" class="form-control">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Marca</label>
+          <input type="text" name="marca" class="form-control">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Capacidade</label>
+          <input type="text" name="capacidade" class="form-control" placeholder="Ex: 500 kg">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Divisão</label>
+          <input type="text" name="divisao" class="form-control" placeholder="Ex: 100 g">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Portaria Inmetro</label>
+          <input type="text" name="portaria_inmetro" class="form-control" placeholder="Ex: 236/94">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Celo Utilizado</label>
+          <input type="text" name="celo_utilizado" class="form-control">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOTOS -->
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-camera"></i> Fotos do Serviço</div>
+    <div class="card-body">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" style="color:#7A295F">Foto do que foi feito</label>
+          <input type="file" name="foto_servico" id="foto_servico" accept="image/*" capture="environment" class="form-control"
+                 onchange="previewImg(this,'prev1')">
+          <img id="prev1" class="photo-preview d-none">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" style="color:#7A295F">Foto da balança funcionando</label>
+          <input type="file" name="foto_funcionando" id="foto_funcionando" accept="image/*" capture="environment" class="form-control"
+                 onchange="previewImg(this,'prev2')">
+          <img id="prev2" class="photo-preview d-none">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAGNÓSTICO -->
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-wrench-adjustable"></i> Diagnóstico e Resolução</div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label fw-semibold" style="color:#7A295F">Defeito Encontrado</label>
+        <textarea name="defeito_encontrado" class="form-control" rows="3"
+                  placeholder="Descreva o defeito identificado na balança..."></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold" style="color:#7A295F">Medida Corretiva Utilizada</label>
+        <textarea name="medida_corretiva" class="form-control" rows="3"
+                  placeholder="Descreva o que foi feito para resolver o problema..."></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold" style="color:#7A295F">Recomendações ao Cliente</label>
+        <textarea name="recomendacoes" class="form-control" rows="3"
+                  placeholder="Orientações e recomendações para o cliente..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- TÉCNICO RESPONSÁVEL (somente admin) -->
+  {% if session.role == 'admin' %}
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-person-badge"></i> Técnico Responsável</div>
+    <div class="card-body">
+      <select name="worker_id" class="form-select">
+        {% for w in workers %}
+        <option value="{{ w.id }}" {% if w.id == session.user_id %}selected{% endif %}>
+          {{ w.full_name }} ({{ w.username }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-darkpink px-4 py-2">
+      <i class="bi bi-check-lg"></i> Criar Ordem de Serviço
+    </button>
+    <a href="/dashboard" class="btn btn-outline-secondary px-4 py-2">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function previewImg(input, previewId) {
+  const prev = document.getElementById(previewId);
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => { prev.src = e.target.result; prev.classList.remove('d-none'); };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// Auto-preenche dados do cliente ao selecionar da lista
+document.getElementById('client_select').addEventListener('change', function() {
+  const id = this.value;
+  const fields = document.getElementById('client_fields');
+  if (!id) {
+    fields.querySelectorAll('input').forEach(i => i.value = '');
+    fields.style.opacity = '1';
+    return;
+  }
+  fetch(`/api/client/${id}`)
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('f_razao').value = d.razao_social || '';
+      document.getElementById('f_cnpj').value  = d.cnpj || '';
+      document.getElementById('f_ie').value    = d.inscricao_estadual || '';
+      document.getElementById('f_end').value   = d.endereco || '';
+      document.getElementById('f_email').value = d.email || '';
+      document.getElementById('f_tel').value   = d.telefone || '';
+      document.getElementById('f_nome').value  = d.nome_contato || '';
+      fields.style.opacity = '.7';
+    });
+});
+</script>
+{% endblock %}

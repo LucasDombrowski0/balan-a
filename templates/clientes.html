@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Clientes — BalançaOS{% endblock %}
+{% block content %}
+<h4 class="mb-4" style="color:#7A295F;font-weight:700">
+  <i class="bi bi-people"></i> Clientes Cadastrados
+</h4>
+<div class="card">
+  <div class="card-header">
+    Total: <strong>{{ clientes | length }}</strong> clientes
+  </div>
+  <div class="card-body p-0">
+    {% if clientes %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Razão Social</th>
+            <th>CNPJ</th>
+            <th>Telefone</th>
+            <th>E-mail</th>
+            <th>Responsável</th>
+            <th>Cadastro</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in clientes %}
+          <tr>
+            <td><strong style="color:#7A295F">{{ c.razao_social }}</strong></td>
+            <td>{{ c.cnpj or '—' }}</td>
+            <td>{{ c.telefone or '—' }}</td>
+            <td>{{ c.email or '—' }}</td>
+            <td>{{ c.nome_contato or '—' }}</td>
+            <td>{{ c.created_at[:10] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-people" style="font-size:2.5rem;color:#FFC9EE"></i>
+      <p class="mt-2">Nenhum cliente cadastrado ainda.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

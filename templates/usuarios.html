@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Usuários — BalançaOS{% endblock %}
+{% block content %}
+<h4 class="mb-4" style="color:#7A295F;font-weight:700">
+  <i class="bi bi-person-gear"></i> Gerenciar Usuários
+</h4>
+
+<!-- Formulário novo usuário -->
+<div class="card mb-4">
+  <div class="card-header"><i class="bi bi-person-plus"></i> Adicionar Usuário</div>
+  <div class="card-body">
+    <form method="POST" action="/usuarios/novo">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Nome Completo</label>
+          <input type="text" name="full_name" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Usuário</label>
+          <input type="text" name="username" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Senha</label>
+          <input type="password" name="password" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Perfil</label>
+          <select name="role" class="form-select">
+            <option value="worker">Técnico</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">E-mail</label>
+          <input type="email" name="email" class="form-control">
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-pink">
+            <i class="bi bi-plus-lg"></i> Adicionar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Lista de usuários -->
+<div class="card">
+  <div class="card-header">Usuários cadastrados</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>E-mail</th><th>Cadastrado em</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u.full_name }}</td>
+            <td><code>{{ u.username }}</code></td>
+            <td>
+              <span class="badge {% if u.role == 'admin' %}bg-danger{% else %}bg-secondary{% endif %}">
+                {{ 'Admin' if u.role == 'admin' else 'Técnico' }}
+              </span>
+            </td>
+            <td>{{ u.email or '—' }}</td>
+            <td>{{ u.created_at[:10] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

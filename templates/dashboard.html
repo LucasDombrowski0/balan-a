@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — BalançaOS{% endblock %}
+{% block content %}
+<h4 class="mb-4" style="color:#7A295F;font-weight:700">
+  <i class="bi bi-house"></i> Dashboard
+</h4>
+
+<!-- Totalizadores -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-aberta">
+      <p><i class="bi bi-clock"></i> OS Abertas</p>
+      <h2>{{ total_abertas }}</h2>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-fechada">
+      <p><i class="bi bi-check-circle"></i> OS Fechadas</p>
+      <h2>{{ total_fechadas }}</h2>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#a03578,#7A295F)">
+      <p><i class="bi bi-list-check"></i> Total Geral</p>
+      <h2>{{ total_abertas + total_fechadas }}</h2>
+    </div>
+  </div>
+  {% if session.role in ['worker','admin'] %}
+  <div class="col-6 col-md-3 d-flex align-items-center">
+    <a href="/os/nova" class="btn btn-pink w-100 py-3" style="font-size:1.1rem">
+      <i class="bi bi-plus-lg"></i> Nova OS
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- OS Abertas -->
+<div class="card mb-4">
+  <div class="card-header d-flex align-items-center gap-2">
+    <i class="bi bi-clock-history"></i>
+    OS Abertas
+    <span class="badge ms-auto" style="background:#FFC9EE;color:#7A295F;font-size:.9rem">{{ total_abertas }}</span>
+  </div>
+  <div class="card-body p-0">
+    {% if abertas %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Nº OS</th>
+            <th>Cliente</th>
+            <th>Equipamento</th>
+            <th>Técnico</th>
+            <th>Abertura</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for os in abertas %}
+          <tr>
+            <td><strong style="color:#7A295F">{{ os.numero_os }}</strong></td>
+            <td>{{ os.razao_social or '—' }}</td>
+            <td>{{ os.equipamento or '—' }}</td>
+            <td>{{ os.tecnico or '—' }}</td>
+            <td>{{ os.created_at[:10] }}</td>
+            <td>
+              <a href="/os/{{ os.id }}" class="btn btn-sm btn-pink">
+                <i class="bi bi-eye"></i> Ver
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-inbox" style="font-size:2.5rem;color:#FFC9EE"></i>
+      <p class="mt-2">Nenhuma OS aberta no momento.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- OS Fechadas -->
+<div class="card">
+  <div class="card-header d-flex align-items-center gap-2">
+    <i class="bi bi-check2-circle"></i>
+    OS Fechadas
+    <span class="badge ms-auto" style="background:#d4edda;color:#155724;font-size:.9rem">{{ total_fechadas }}</span>
+  </div>
+  <div class="card-body p-0">
+    {% if fechadas %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Nº OS</th>
+            <th>Cliente</th>
+            <th>Equipamento</th>
+            <th>Técnico</th>
+            <th>Fechamento</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for os in fechadas %}
+          <tr>
+            <td><strong style="color:#7A295F">{{ os.numero_os }}</strong></td>
+            <td>{{ os.razao_social or '—' }}</td>
+            <td>{{ os.equipamento or '—' }}</td>
+            <td>{{ os.tecnico or '—' }}</td>
+            <td>{{ (os.closed_at or '')[:10] }}</td>
+            <td>
+              <a href="/os/{{ os.id }}" class="btn btn-sm btn-darkpink">
+                <i class="bi bi-eye"></i> Ver
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted">
+      <p>Nenhuma OS fechada ainda.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

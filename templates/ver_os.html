@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block title %}OS {{ os.numero_os }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <h4 style="color:#7A295F;font-weight:700;margin:0">
+    <i class="bi bi-file-earmark-text"></i> {{ os.numero_os }}
+    <span class="badge ms-2 {% if os.status == 'aberta' %}badge-aberta{% else %}badge-fechada{% endif %}">
+      {{ os.status | upper }}
+    </span>
+  </h4>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="/dashboard" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i> Voltar
+    </a>
+    {% if session.role in ['worker','admin'] %}
+      {% if os.status == 'aberta' %}
+      <form method="POST" action="/os/{{ os.id }}/fechar" class="d-inline">
+        <button class="btn btn-sm btn-darkpink">
+          <i class="bi bi-check-circle"></i> Fechar OS
+        </button>
+      </form>
+      {% else %}
+      <form method="POST" action="/os/{{ os.id }}/reabrir" class="d-inline">
+        <button class="btn btn-sm btn-pink">
+          <i class="bi bi-arrow-counterclockwise"></i> Reabrir OS
+        </button>
+      </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Dados do Cliente -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-building"></i> Dados do Cliente</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th>Razão Social</th><td>{{ os.razao_social or '—' }}</td></tr>
+          <tr><th>CNPJ</th><td>{{ os.cnpj or '—' }}</td></tr>
+          <tr><th>Insc. Estadual</th><td>{{ os.inscricao_estadual or '—' }}</td></tr>
+          <tr><th>Endereço</th><td>{{ os.endereco or '—' }}</td></tr>
+          <tr><th>E-mail</th><td>{{ os.email or '—' }}</td></tr>
+          <tr><th>Telefone</th><td>{{ os.telefone or '—' }}</td></tr>
+          <tr><th>Responsável</th><td>{{ os.nome_contato or '—' }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dados da Balança -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-speedometer"></i> Dados da Balança</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th>Equipamento</th><td>{{ os.equipamento or '—' }}</td></tr>
+          <tr><th>Modelo</th><td>{{ os.modelo or '—' }}</td></tr>
+          <tr><th>Nº de Série</th><td>{{ os.numero_serie or '—' }}</td></tr>
+          <tr><th>Marca</th><td>{{ os.marca or '—' }}</td></tr>
+          <tr><th>Capacidade</th><td>{{ os.capacidade or '—' }}</td></tr>
+          <tr><th>Divisão</th><td>{{ os.divisao or '—' }}</td></tr>
+          <tr><th>Portaria Inmetro</th><td>{{ os.portaria_inmetro or '—' }}</td></tr>
+          <tr><th>Celo Utilizado</th><td>{{ os.celo_utilizado or '—' }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnóstico -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-wrench-adjustable"></i> Diagnóstico e Resolução</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <p class="section-title mb-1">Defeito Encontrado</p>
+            <p>{{ os.defeito_encontrado or 'Não informado.' }}</p>
+          </div>
+          <div class="col-md-4">
+            <p class="section-title mb-1">Medida Corretiva</p>
+            <p>{{ os.medida_corretiva or 'Não informado.' }}</p>
+          </div>
+          <div class="col-md-4">
+            <p class="section-title mb-1">Recomendações</p>
+            <p>{{ os.recomendacoes or 'Nenhuma.' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fotos -->
+  {% if os.foto_servico or os.foto_funcionando %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-camera"></i> Fotos do Serviço</div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% if os.foto_servico %}
+          <div class="col-md-6 text-center">
+            <p class="fw-semibold" style="color:#7A295F">Serviço Realizado</p>
+            <img src="/static/uploads/{{ os.foto_servico }}" class="img-fluid photo-preview d-block mx-auto">
+          </div>
+          {% endif %}
+          {% if os.foto_funcionando %}
+          <div class="col-md-6 text-center">
+            <p class="fw-semibold" style="color:#7A295F">Balança Funcionando</p>
+            <img src="/static/uploads/{{ os.foto_funcionando }}" class="img-fluid photo-preview d-block mx-auto">
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Assinatura do Cliente -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-pen"></i> Assinatura do Cliente</div>
+      <div class="card-body">
+        {% if os.assinatura_cliente %}
+          <p class="text-success"><i class="bi bi-check-circle-fill"></i> Assinatura registrada.</p>
+          <img src="{{ os.assinatura_cliente }}" style="max-height:120px;border:2px solid #FFC9EE;border-radius:10px">
+        {% elif os.status == 'aberta' %}
+          <p class="mb-2" style="color:#7A295F">
+            O cliente confirma que está de acordo com o serviço realizado:
+          </p>
+          <canvas id="signature-pad" width="500" height="160" style="max-width:100%"></canvas>
+          <div class="mt-2 d-flex gap-2 flex-wrap">
+            <button onclick="clearPad()" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-eraser"></i> Limpar
+            </button>
+            <form method="POST" action="/os/{{ os.id }}/assinar" id="sign-form">
+              <input type="hidden" name="assinatura_data" id="sig-data">
+              <button type="button" onclick="submitSign()" class="btn btn-sm btn-darkpink">
+                <i class="bi bi-check-lg"></i> Confirmar Assinatura
+              </button>
+            </form>
+          </div>
+        {% else %}
+          <p class="text-muted">Nenhuma assinatura registrada.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Info OS -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body d-flex flex-wrap gap-4 text-muted small">
+        <span><i class="bi bi-person-badge"></i> Técnico: <strong>{{ os.tecnico_nome or '—' }}</strong></span>
+        <span><i class="bi bi-calendar-plus"></i> Abertura: <strong>{{ os.created_at[:16].replace('T',' ') }}</strong></span>
+        {% if os.closed_at %}
+        <span><i class="bi bi-calendar-check"></i> Fechamento: <strong>{{ os.closed_at[:16].replace('T',' ') }}</strong></span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const canvas = document.getElementById('signature-pad');
+if (canvas) {
+  const ctx = canvas.getContext('2d');
+  let drawing = false;
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    if (e.touches) return { x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top };
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  canvas.addEventListener('mousedown',  e => { drawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('mousemove',  e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = '#7A295F'; ctx.lineWidth = 2.5; ctx.stroke(); });
+  canvas.addEventListener('mouseup',    () => drawing = false);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); }, {passive:false});
+  canvas.addEventListener('touchmove',  e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = '#7A295F'; ctx.lineWidth = 2.5; ctx.stroke(); }, {passive:false});
+  canvas.addEventListener('touchend',   () => drawing = false);
+}
+
+function clearPad() {
+  if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function submitSign() {
+  if (!canvas) return;
+  document.getElementById('sig-data').value = canvas.toDataURL();
+  document.getElementById('sign-form').submit();
+}
+</script>
+{% endblock %}
